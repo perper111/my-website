@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Booking Flow</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .page {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .service-item {
+            margin: 20px 0;
+        }
+        
+        .register {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .branch-item {
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .branch-item:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .branch-item.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+            color: #1976d2;
+        }
+        
+        .next-btn, .confirm-btn, .confirm-booking-btn {
+            display: none;
+            padding: 12px 24px;
+            background-color: #cccccc;
+            color: #666666;
+            border: none;
+            border-radius: 5px;
+            cursor: not-allowed;
+            font-size: 16px;
+            margin: 20px 0;
+        }
+        
+        .next-btn.active, .confirm-btn.active, .confirm-booking-btn.active {
+            background-color: #4caf50;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .next-btn:hover, .confirm-btn:hover, .confirm-booking-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .date-picker {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .MuiPickersDay-dayWithMargin {
+            padding: 15px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .MuiPickersDay-dayWithMargin:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .MuiPickersDay-dayWithMargin.Mui-selected {
+            background-color: #2196f3;
+            color: white;
+            border-color: #2196f3;
+        }
+        
+        .time-slots {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .timeButtons {
+            padding: 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .timeButtons:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .timeButtons.selected {
+            background-color: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .checkbox-container {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- หน้าแรก: Register Button -->
+    <div id="page1" class="page active">
+        <h2>ระบบจองคิว</h2>
+        <div class="service-item ">
+            <div class="register" id="registerBtn" style="background-color: rgb(221, 221, 221); display: none;">
+                Register
+            </div>
+        </div>
+        <div class="status" id="registerStatus">นับเวลาถอยหลังเพื่อลงทะเบียนภายใน <span id="countdown">3</span> วินาที...</div>
+    </div>
+
+    <!-- หน้าที่ 2: เลือก Branch -->
+    <div id="page2" class="page">
+        <h2>เลือกสาขา</h2>
+        <div class="branch-item" data-branch="Central Ladprao">Central Ladprao</div>
+        <div class="branch-item" data-branch="Central World">Centralworld</div>
+        <div class="branch-item" data-branch="Central Bangna">Central Westgate</div>
+        <button class="next-btn" id="nextBtn">Next</button>
+    </div>
+
+    <!-- หน้าที่ 3: เลือกวันที่และเวลา -->
+    <div id="page3" class="page">
+        <h2>เลือกวันที่และเวลา</h2>
+        <h3>เลือกวันที่:</h3>
+        <div class="date-picker">
+            <button class="MuiPickersDay-dayWithMargin" data-date="1">1</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="2">2</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="3">3</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="4">4</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="5">5</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="6">6</button>
+            <button class="MuiPickersDay-dayWithMargin" data-date="7">7</button>
+        </div>
+        
+        <h3>เลือกเวลา:</h3>
+        <div class="time-slots" id="timeSlots">
+            <button class="timeButtons" data-time="10:30">10:30</button>
+            <button class="timeButtons" data-time="11:00">11:00</button>
+            <button class="timeButtons" data-time="11:30">11:30</button>
+            <button class="timeButtons" data-time="12:00">12:00</button>
+            <button class="timeButtons" data-time="12:30">12:30</button>
+            <button class="timeButtons" data-time="13:00">13:00</button>
+        </div>
+        
+        <button class="confirm-btn" id="confirmBtn">Confirm</button>
+    </div>
+
+    <!-- หน้าที่ 4: ยืนยันการจอง -->
+    <div id="page4" class="page">
+        <h2>ยอมรับการจอง</h2>
+        <div class="checkbox-container">
+            <input type="checkbox" id="acceptCheckbox">
+            <span>ยอมรับ</span>
+        </div>
+        <button class="confirm-booking-btn" id="confirmBookingBtn">Confirm Booking</button>
+        <div class="status" id="bookingStatus"></div>
+    </div>
+
+    <script>
+        // หน้า 1: Register Button
+        let registerBtn = document.getElementById('registerBtn');
+        let registerStatus = document.getElementById('registerStatus');
+        
+        // เริ่มนับถอยหลัง
+        let countdownValue = 3;
+        const countdownElement = document.getElementById('countdown');
+        
+        const countdownInterval = setInterval(() => {
+            countdownValue--;
+            if (countdownValue > 0) {
+                countdownElement.textContent = countdownValue;
+            } else {
+                clearInterval(countdownInterval);
+            }
+        }, 1000);
+        
+        // เปลี่ยนสีปุ่ม Register หลัง 3 วินาที
+        setTimeout(() => {
+            registerBtn.style.display = 'block';
+            registerBtn.style.backgroundColor = 'rgb(221, 75, 57)';
+            registerStatus.textContent = 'ปุ่ม Register พร้อมใช้งานแล้ว!';
+            registerStatus.style.backgroundColor = '#d4edda';
+            registerStatus.style.color = '#155724';
+            
+            registerBtn.addEventListener('click', () => {
+                document.getElementById('page1').classList.remove('active');
+                document.getElementById('page2').classList.add('active');
+            });
+        }, 3000);
+
+        // หน้า 2: เลือก Branch
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.style.display = 'block';
+        
+        document.querySelectorAll('.branch-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // เอา selected class ออกจากทั้งหมด
+                document.querySelectorAll('.branch-item').forEach(branch => {
+                    branch.classList.remove('selected');
+                });
+                
+                // เพิ่ม selected class ให้กับที่เลือก
+                this.classList.add('selected');
+                
+                // เปิดใช้งานปุ่ม Next
+                nextBtn.classList.add('active');
+                nextBtn.disabled = false;
+            });
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('active')) {
+                return;
+            }
+            document.getElementById('page2').classList.remove('active');
+            document.getElementById('page3').classList.add('active');
+        });
+
+        // หน้า 3: เลือกวันที่และเวลา
+        document.querySelectorAll('.MuiPickersDay-dayWithMargin').forEach(day => {
+            day.addEventListener('click', function() {
+                // เอา selected class ออกจากทั้งหมด
+                document.querySelectorAll('.MuiPickersDay-dayWithMargin').forEach(d => {
+                    d.classList.remove('Mui-selected');
+                });
+                
+                // เพิ่ม selected class ให้กับที่เลือก
+                this.classList.add('Mui-selected');
+                
+                // แสดง time slots
+                document.getElementById('timeSlots').style.display = 'grid';
+            });
+        });
+
+        const confirmBtn = document.getElementById('confirmBtn');
+        confirmBtn.style.display = 'block';
+        
+        document.querySelectorAll('.timeButtons').forEach(slot => {
+            slot.addEventListener('click', function() {
+                // เอา selected class ออกจากทั้งหมด
+                document.querySelectorAll('.timeButtons').forEach(s => {
+                    s.classList.remove('selected');
+                });
+                
+                // เพิ่ม selected class ให้กับที่เลือก
+                this.classList.add('selected');
+                
+                // เปิดใช้งานปุ่ม Confirm
+                confirmBtn.classList.add('active');
+                confirmBtn.disabled = false;
+            });
+        });
+
+        document.getElementById('confirmBtn').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('active')) {
+                return;
+            }
+            document.getElementById('page3').classList.remove('active');
+            document.getElementById('page4').classList.add('active');
+        });
+
+        // หน้า 4: ยืนยันการจอง
+        document.getElementById('confirmBookingBtn').style.display = 'block';
+        
+        // เพิ่ม event listener สำหรับ span text "ยอมรับ"
+        document.querySelector('.checkbox-container span').addEventListener('click', function() {
+            const checkbox = document.getElementById('acceptCheckbox');
+            checkbox.checked = !checkbox.checked;
+            checkbox.dispatchEvent(new Event('change'));
+        });
+        
+        document.getElementById('acceptCheckbox').addEventListener('change', function() {
+            const confirmBtn = document.getElementById('confirmBookingBtn');
+            if (this.checked) {
+                confirmBtn.classList.add('active');
+                confirmBtn.disabled = false;
+            } else {
+                confirmBtn.classList.remove('active');
+                confirmBtn.disabled = true;
+            }
+        });
+
+        document.getElementById('confirmBookingBtn').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('active')) {
+                return;
+            }
+            document.getElementById('bookingStatus').textContent = 'การจองเสร็จสิ้น!';
+            document.getElementById('bookingStatus').style.backgroundColor = '#d4edda';
+            document.getElementById('bookingStatus').style.color = '#155724';
+            document.getElementById('confirmBookingBtn').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
